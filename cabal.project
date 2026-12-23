@@ -1,0 +1,7 @@
+packages: .
+
+-- Text.Megaparsec.Layout with 'clause', from PR 649.
+source-repository-package
+  type: git
+  location: https://github.com/mrkkrp/megaparsec
+  tag: 0a6cb1ca056edd0a22907d11afc08c2e27e27ec2

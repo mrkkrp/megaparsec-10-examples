@@ -1,0 +1,26 @@
+cabal-version: 2.4
+name:          megaparsec-examples
+version:       0.0.0
+synopsis:      Python-like and Haskell-like parsers with Megaparsec 10
+
+common shared
+  default-language: GHC2021
+  ghc-options:      -Wall -O1
+  build-depends:
+    base,
+    megaparsec,
+    parser-combinators,
+    text,
+
+library
+  import:          shared
+  hs-source-dirs:  src
+  exposed-modules:
+    Haskell
+    Python
+
+executable examples
+  import:         shared
+  hs-source-dirs: app
+  main-is:        Main.hs
+  build-depends:  megaparsec-examples
