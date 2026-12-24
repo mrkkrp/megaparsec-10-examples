@@ -10,7 +10,12 @@ where
 
 import Data.Text (Text)
 import Data.Text qualified as T
-import Text.Megaparsec (ShowErrorComponent (..), SourcePos (..), mkPos)
+import Text.Megaparsec
+  ( ShowErrorComponent (..),
+    SourcePos (..),
+    mkPos,
+    sourcePosPretty,
+  )
 import Text.Megaparsec.TokenStream (TokenStream, tokenStream)
 }
 
@@ -125,5 +130,5 @@ lexHaskell file source =
     spanned (AlexPn _ l c) str t = (pos l c, t, pos l (c + length str))
     pos l c = SourcePos file (mkPos l) (mkPos c)
     located (AlexPn _ l c) msg =
-      file ++ ":" ++ show l ++ ":" ++ show c ++ ":\n" ++ msg ++ "\n"
+      sourcePosPretty (pos l c) ++ ":\n" ++ msg ++ "\n"
 }
