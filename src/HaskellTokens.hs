@@ -160,7 +160,8 @@ reservedOp :: Text -> Parser ()
 reservedOp = tok . TReservedOp
 
 operator :: Text -> Parser Text
-operator name = name <$ tok (TOperator name) <?> "operator"
+operator name =
+  name <$ Layout.onside (single (TOperator name) <?> "operator")
 
 comma :: Parser ()
 comma = tok (TSpecial ',')
@@ -171,7 +172,7 @@ brackets p = tok (TSpecial '[') *> Layout.exempt (p <* tok (TSpecial ']'))
 
 -- | Match a token that carries a value, with a label for error messages.
 valued :: String -> (Token -> Maybe a) -> Parser a
-valued l f = Layout.onside (token f mempty) <?> l
+valued l f = Layout.onside (token f mempty <?> l)
 
 varName :: Parser Text
 varName = valued "variable" $ \t -> case t of

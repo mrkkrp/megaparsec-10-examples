@@ -212,7 +212,7 @@ opChar = satisfy (`elem` ("!#$%&*+./<=>?@\\^|-~:" :: String))
 -- | An operator that is not the prefix of a longer one.
 operator :: Text -> Parser Text
 operator name =
-  (lexeme . try) (string name <* notFollowedBy opChar) <?> "operator"
+  lexeme (try (string name <* notFollowedBy opChar) <?> "operator")
 
 reservedOp :: Text -> Parser ()
 reservedOp name = (lexeme . try) (string name *> notFollowedBy opChar) $> ()
@@ -224,7 +224,7 @@ identChar :: Parser Char
 identChar = alphaNumChar <|> char '_' <|> char '\''
 
 varName :: Parser Text
-varName = (lexeme . try) (name >>= check) <?> "variable"
+varName = lexeme (try (name >>= check) <?> "variable")
   where
     name = T.pack <$> ((:) <$> (lowerChar <|> char '_') <*> many identChar)
     check w
@@ -236,14 +236,15 @@ varName = (lexeme . try) (name >>= check) <?> "variable"
       ["let", "in", "where", "case", "of", "do", "if", "then", "else"]
 
 conName :: Parser Text
-conName = lexeme name <?> "constructor"
+conName = lexeme (name <?> "constructor")
   where
     name = T.pack <$> ((:) <$> upperChar <*> many identChar)
 
 stringLiteral :: Parser Text
 stringLiteral =
-  lexeme (char '"' *> (T.pack <$> manyTill L.charLiteral (char '"')))
-    <?> "string"
+  lexeme (literal <?> "string")
+  where
+    literal = char '"' *> (T.pack <$> manyTill L.charLiteral (char '"'))
 
 comma :: Parser Text
 comma = symbol ","

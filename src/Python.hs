@@ -163,7 +163,7 @@ identChar :: Parser Char
 identChar = alphaNumChar <|> char '_'
 
 identifier :: Parser Text
-identifier = (lexeme . try) (word >>= check) <?> "identifier"
+identifier = lexeme (try (word >>= check) <?> "identifier")
   where
     word =
       T.pack
@@ -192,8 +192,9 @@ identifier = (lexeme . try) (word >>= check) <?> "identifier"
 
 stringLiteral :: Parser Text
 stringLiteral =
-  lexeme (char '"' *> (T.pack <$> manyTill L.charLiteral (char '"')))
-    <?> "string"
+  lexeme (literal <?> "string")
+  where
+    literal = char '"' *> (T.pack <$> manyTill L.charLiteral (char '"'))
 
 colon, comma :: Parser Text
 colon = symbol ":"
