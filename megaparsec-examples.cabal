@@ -29,3 +29,18 @@ executable examples
   hs-source-dirs: app
   main-is:        Main.hs
   build-depends:  megaparsec-examples
+
+test-suite tests
+  import:             shared
+  type:               exitcode-stdio-1.0
+  hs-source-dirs:     tests
+  main-is:            Spec.hs
+  other-modules:
+    HaskellSpec
+    PythonSpec
+
+  build-depends:
+    hspec,
+    megaparsec-examples,
+
+  build-tool-depends: hspec-discover:hspec-discover
