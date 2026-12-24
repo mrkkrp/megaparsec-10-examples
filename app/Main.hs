@@ -2,12 +2,14 @@
 
 module Main (main) where
 
+import Data.Bifunctor (bimap)
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Text.IO qualified as T
 import Text.Megaparsec (errorBundlePretty)
 
 import Haskell qualified
+import HaskellTokens qualified
 import Python qualified
 
 -- | Parse every sample, printing either the program with explicit braces
@@ -16,15 +18,19 @@ main :: IO ()
 main = do
   mapM_ (run "python" python) pythonSamples
   mapM_ (run "haskell" haskell) haskellSamples
+  mapM_ (run "haskell, alex tokens" haskellTokens) haskellSamples
   where
-    python = fmap Python.render . Python.parseProgram "input.py"
-    haskell = fmap Haskell.render . Haskell.parseModule "input.hs"
+    python = pretty Python.render . Python.parseProgram "input.py"
+    haskell = pretty Haskell.render . Haskell.parseModule "input.hs"
+    haskellTokens =
+      fmap Haskell.render . HaskellTokens.parseModule "input.hs"
+    pretty f = bimap errorBundlePretty f
     run lang p (name, input) = do
       T.putStrLn ("=== " <> lang <> ": " <> name)
       T.putStr (numbered input)
       T.putStrLn "---"
       case p input of
-        Left e -> putStr (errorBundlePretty e)
+        Left e -> putStr e
         Right r -> T.putStrLn r
       T.putStrLn ""
     numbered input =
@@ -248,6 +254,11 @@ haskellSamples =
         [ "f x = case x of",
           "  Just y y",
           "  Nothing -> 0"
+        ]
+    ),
+    ( "character that starts no token",
+      src
+        [ "half x = x `div` 2"
         ]
     )
   ]
