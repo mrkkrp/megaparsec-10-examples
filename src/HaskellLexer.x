@@ -8,11 +8,12 @@ module HaskellLexer
   )
 where
 
+import Data.List.NonEmpty qualified as NE
 import Data.Text (Text)
 import Data.Text qualified as T
 import Text.Megaparsec
-  ( ShowErrorComponent (..),
-    SourcePos (..),
+  ( SourcePos (..),
+    VisualStream (..),
     mkPos,
     sourcePosPretty,
   )
@@ -61,16 +62,20 @@ data Token
   deriving (Eq, Ord, Show)
 
 -- | How error messages show tokens.
-instance ShowErrorComponent Token where
-  showErrorComponent (TVarId x) = "variable " ++ T.unpack x
-  showErrorComponent (TConId x) = "constructor " ++ T.unpack x
-  showErrorComponent (TInt n) = "integer " ++ show n
-  showErrorComponent (TString s) = "string " ++ show s
-  showErrorComponent (TKeyword k) = show k
-  showErrorComponent (TReservedOp o) = show o
-  showErrorComponent (TOperator o) = show o
-  showErrorComponent (TSpecial c) = show c
-  showErrorComponent TWildcard = show '_'
+instance VisualStream (TokenStream Token) where
+  showTokens = unwords . fmap showToken . NE.toList
+
+-- | How error messages show a token.
+showToken :: Token -> String
+showToken (TVarId x) = "variable " ++ T.unpack x
+showToken (TConId x) = "constructor " ++ T.unpack x
+showToken (TInt n) = "integer " ++ show n
+showToken (TString s) = "string " ++ show s
+showToken (TKeyword k) = show k
+showToken (TReservedOp o) = show o
+showToken (TOperator o) = show o
+showToken (TSpecial c) = show c
+showToken TWildcard = show '_'
 
 -- | What an action of the lexer produces.
 data Lexeme = Lexeme Token | CommentStart
