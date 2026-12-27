@@ -117,12 +117,12 @@ lexHaskell file source =
         AlexEOF -> Right []
         AlexError _ -> Left (located p ("lexical error at " ++ take 1 s))
         AlexSkip inp' _ -> go inp'
-        AlexToken inp' len act ->
+        AlexToken inp'@(p', _, _, _) len act ->
           case act p (take len s) of
             CommentStart ->
               maybe (Left (located p "unterminated comment")) go $
                 nested (1 :: Int) inp'
-            Lexeme t -> (spanned p (take len s) t :) <$> go inp'
+            Lexeme t -> ((pos p, t, pos p') :) <$> go inp'
     nested 0 inp = Just inp
     nested n inp@(_, _, _, s) =
       case s of
@@ -132,8 +132,6 @@ lexHaskell file source =
         [] -> Nothing
     step (p, _, _, c : s) = (alexMove p c, c, [], s)
     step inp = inp
-    spanned (AlexPn _ l c) str t = (pos l c, t, pos l (c + length str))
-    pos l c = SourcePos file (mkPos l) (mkPos c)
-    located (AlexPn _ l c) msg =
-      sourcePosPretty (pos l c) ++ ":\n" ++ msg ++ "\n"
+    pos (AlexPn _ l c) = SourcePos file (mkPos l) (mkPos c)
+    located p msg = sourcePosPretty (pos p) ++ ":\n" ++ msg ++ "\n"
 }

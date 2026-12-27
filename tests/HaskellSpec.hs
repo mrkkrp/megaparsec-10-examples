@@ -164,6 +164,15 @@ spec = do
                              "unexpected constructor Nothing",
                              "expecting indentation greater than 3"
                            ]
+      it "underlines a string with a tab up to its closing quote" $
+        tokens ["f :: \"ab\tc\""]
+          `shouldFailWith` [ "1:6:",
+                             "  |",
+                             "1 | f :: \"ab        c\"",
+                             "  |      ^^^^^^^^^^^^^",
+                             "unexpected string \"ab\\tc\"",
+                             "expecting type"
+                           ]
       it "reports a character that starts no token" $
         tokens ["half x = x `div` 2"]
           `shouldFailWith` ["1:12:", "lexical error at `"]
